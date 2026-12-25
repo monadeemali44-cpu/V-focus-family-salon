@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V Focus Family Saloon - Loyalty Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background-color: #0b0b0e;
+      color: #f5f5f5;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+    }
+    .header {
+      text-align: center;
+      padding: 20px 10px 16px;
+    }
+    .logo-circle {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #1e1c16, #0d0c09);
+      border: 2.5px solid #f5b921;
+      box-shadow: 0 0 22px rgba(245, 185, 33, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-v {
+      font-size: 46px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffe07d, #f5b921, #c48a0a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #f5b921;
+      letter-spacing: 0.5px;
+    }
+    .brand-subtitle {
+      font-size: 13px;
+      color: #b5b5c0;
+      margin-top: 4px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+      background: #16161c;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid #2b2b36;
+    }
+    .tab-btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #a0a0ab;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f5b921, #d4940d);
+      color: #0b0b0e;
+    }
+    .card {
+      background: #141419;
+      border: 1px solid #2e2a1e;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .card h2 {
+      font-size: 18px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .card p.desc {
+      font-size: 13px;
+      color: #a8a8b3;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #d1d1d9;
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #353542;
+      background: #0d0d11;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #f5b921; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: 0.2s;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b921, #d4940d);
+      color: #0b0b0e;
+    }
+    .btn-green {
+      background: #25d366;
+      color: #072b14;
+    }
+    .btn-dark {
+      background: #252530;
+      color: #f5f5f5;
+      border: 1px solid #3c3c4d;
+    }
+    .btn-red {
+      background: #3d1c1c;
+      color: #ff8080;
+      border: 1px solid #6e2b2b;
+    }
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+    .stamp-box {
+      aspect-ratio: 1 / 1.1;
+      border-radius: 10px;
+      border: 2px dashed #3d3d4a;
+      background: #0e0e12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b6b78;
+    }
+    .stamp-box.filled {
+      border: 2px solid #f5b921;
+      background: linear-gradient(145deg, #f5b921, #c48a0a);
+      color: #0b0b0e;
+      box-shadow: 0 0 12px rgba(245, 185, 33, 0.35);
+    }
+    .stamp-box .check {
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 900;
+    }
+    .stamp-box.free-box {
+      border: 2px dashed #25d366;
+      color: #25d366;
+      font-size: 10px;
+      text-align: center;
+    }
+    .stamp-box.free-box.unlocked {
+      border: 2px solid #25d366;
+      background: linear-gradient(145deg, #25d366, #128c41);
+      color: #051f0e;
+      box-shadow: 0 0 16px rgba(37, 211, 102, 0.55);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .free-banner {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid #25d366;
+      color: #6ef79e;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .customer-item {
+      background: #1a1a22;
+      border: 1px solid #2d2d3a;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .customer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .customer-name { font-size: 16px; font-weight: 700; color: #fff; }
+    .customer-phone { font-size: 13px; color: #a5a5b5; margin-top: 2px; }
+    .badge {
+      background: #2b2412;
+      color: #f5b921;
+      border: 1px solid #574417;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .action-row .btn { margin-top: 0; padding: 10px; font-size: 13px; }
+    .hidden { display: none; }
+    .empty-msg { text-align: center; color: #8c8c99; padding: 18px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div class="logo-circle">
+        <div class="logo-v">V</div>
+      </div>
+      <div class="brand-title">Focus Family Saloon</div>
+      <div class="brand-subtitle">वी फोकस फैमिली सैलून • डिजिटल लॉयल्टी कार्ड</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCustomer" onclick="switchTab('customer')">कस्टमर कार्ड</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">एडमिन पैनल</button>
+    </div>
+
+    <!-- कस्टमर व्यू -->
+    <div id="customerView">
+      <div class="card">
+        <h2>अपना लॉयल्टी कार्ड देखें</h2>
+        <p class="desc">5 कटिंग करवाएं और 6ठी कटिंग बिल्कुल मुफ़्त पाएं!</p>
+        <label for="searchCustomerPhone">मोबाइल नंबर डालें (10 अंक)</label>
+        <input type="tel" id="searchCustomerPhone" placeholder="जैसे: 9876543210" maxlength="10">
+        <button class="btn btn-gold" onclick="checkMyCard()">मेरा कार्ड चेक करें</button>
+      </div>
+      <div id="customerResult"></div>
+    </div>
+
+    <!-- एडमिन पैनल -->
+    <div id="adminView" class="hidden">
+      <div class="card">
+        <h2>नया कस्टमर जोड़ें</h2>
+        <label for="newName">कस्टमर का नाम</label>
+        <input type="text" id="newName" placeholder="नाम लिखें">
+        <label for="newPhone">मोबाइल नंबर (10 अंक)</label>
+        <input type="tel" id="newPhone" placeholder="जैसे: 9876543210" maxlength="10">
+        <button class="btn btn-gold" onclick="addCustomer()">+ कस्टमर सेव करें</button>
+      </div>
+
+      <div class="card">
+        <h2>सभी कस्टमर (<span id="totalCount">0</span>)</h2>
+        <input type="text" id="adminSearch" placeholder="नाम या नंबर से खोजें..." oninput="renderAdminList()">
+        <div id="adminList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'v_focus_saloon_customers_v1';
+
+    function getCustomers() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveCustomers(customers) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    }
+
+    function switchTab(tab) {
+      const cView = document.getElementById('customerView');
+      const aView = document.getElementById('adminView');
+      const cBtn = document.getElementById('tabCustomer');
+      const aBtn = document.getElementById('tabAdmin');
+
+      if (tab === 'customer') {
+        cView.classList.remove('hidden');
+        aView.classList.add('hidden');
+        cBtn.classList.add('active');
+        aBtn.classList.remove('active');
+      } else {
+        cView.classList.add('hidden');
+        aView.classList.remove('hidden');
+        cBtn.classList.remove('active');
+        aBtn.classList.add('active');
+        renderAdminList();
+      }
+    }
+
+    function buildStampsHTML(count) {
+      let html = '<div class="stamps-grid">';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= count) {
+          html += `<div class="stamp-box filled"><span class="check">✓</span><span>${i}</span></div>`;
+        } else {
+          html += `<div class="stamp-box"><span>${i}</span></div>`;
+        }
+      }
+      if (count >= 5) {
+        html += `<div class="stamp-box free-box unlocked"><span class="check">★</span><span>FREE</span></div>`;
+      } else {
+        html += `<div class="stamp-box free-box"><span>मुफ़्त</span><span>6</span></div>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function checkMyCard() {
+      const phone = document.getElementById('searchCustomerPhone').value.trim();
+      const resultBox = document.getElementById('customerResult');
+
+      if (phone.length < 10) {
+        resultBox.innerHTML = '<div class="card"><div class="empty-msg">कृपया सही 10 अंकों का मोबाइल नंबर डालें।</div></div>';
+        return;
+      }
+
+      const customers = getCustomers();
+      const cust = customers.find(c => c.phone === phone);
+
+      if (!cust) {
+        resultBox.innerHTML = '<div class="card"><div class="empty-msg">यह नंबर अभी रजिस्टर्ड नहीं है। सैलून काउंटर पर अपना नंबर जुड़वाएं।</div></div>';
+        return;
+      }
+
+      const remaining = Math.max(0, 5 - cust.stamps);
+      const banner = cust.stamps >= 5
+        ? '<div class="free-banner">बधाई हो! आपकी अगली (6ठी) कटिंग बिल्कुल FREE है!</div>'
+        : `<p class="desc">फ्री कटिंग पाने में बस <b>${remaining}</b> कटिंग बाकी हैं।</p>`;
+
+      resultBox.innerHTML = `
+        <div class="card">
+          <div class="customer-header">
+            <div>
+              <div class="customer-name">${cust.name}</div>
+              <div class="customer-phone">+91 ${cust.phone}</div>
+            </div>
+            <div class="badge">${cust.stamps}/5 कटिंग</div>
+          </div>
+          ${buildStampsHTML(cust.stamps)}
+          ${banner}
+          <div style="font-size:12px; color:#888; margin-top:6px;">अब तक ली गई फ्री कटिंग: ${cust.freeRedeemed || 0}</div>
+        </div>
+      `;
+    }
+
+    function addCustomer() {
+      const name = document.getElementById('newName').value.trim();
+      const phone = document.getElementById('newPhone').value.trim();
+
+      if (!name || phone.length < 10) {
+        alert('कृपया नाम और सही 10 अंकों का मोबाइल नंबर डालें।');
+        return;
+      }
+
+      const customers = getCustomers();
+      if (customers.some(c => c.phone === phone)) {
+        alert('यह मोबाइल नंबर पहले से जुड़ा हुआ है!');
+        return;
+      }
+
+      customers.unshift({
+        id: Date.now(),
+        name,
+        phone,
+        stamps: 1,
+        freeRedeemed: 0
+      });
+
+      saveCustomers(customers);
+      document.getElementById('newName').value = '';
+      document.getElementById('newPhone').value = '';
+      renderAdminList();
+    }
+
+    function addStamp(id) {
+      const customers = getCustomers();
+      const cust = customers.find(c => c.id === id);
+      if (cust && cust.stamps < 5) {
+        cust.stamps += 1;
+        saveCustomers(customers);
+        renderAdminList();
+      }
+    }
+
+    function resetFree(id) {
+      if (!confirm('क्या कस्टमर ने अपनी फ्री कटिंग करवा ली है? कार्ड 0 से शुरू करें?')) return;
+      const customers = getCustomers();
+      const cust = customers.find(c => c.id === id);
+      if (cust) {
+        cust.stamps = 0;
+        cust.freeRedeemed = (cust.freeRedeemed || 0) + 1;
+        saveCustomers(customers);
+        renderAdminList();
+      }
+    }
+
+    function deleteCustomer(id) {
+      if (!confirm('क्या आप इस कस्टमर को हटाना चाहते हैं?')) return;
+      const customers = getCustomers().filter(c => c.id !== id);
+      saveCustomers(customers);
+      renderAdminList();
+    }
+
+    function sendWhatsApp(name, phone, stamps) {
+      let msg = '';
+      if (stamps >= 5) {
+        msg = `नमस्ते ${name} जी! *V Focus Family Saloon* में आपकी 5 कटिंग पूरी हो गई हैं। बधाई हो, आपकी अगली (6ठी) कटिंग बिल्कुल *FREE (मुफ़्त)* है! जल्दी पधारें।`;
+      } else {
+        msg = `नमस्ते ${name} जी! *V Focus Family Saloon* आने के लिए धन्यवाद। आपकी ${stamps}/5 कटिंग हो चुकी हैं। 6ठी कटिंग बिल्कुल FREE पाने के लिए बस ${5 - stamps} कटिंग बाकी हैं।`;
+      }
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderAdminList() {
+      const query = document.getElementById('adminSearch').value.trim().toLowerCase();
+      const customers = getCustomers();
+      document.getElementById('totalCount').textContent = customers.length;
+
+      const filtered = customers.filter(c =>
+        c.name.toLowerCase().includes(query) || c.phone.includes(query)
+      );
+
+      const listEl = document.getElementById('adminList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">कोई कस्टमर नहीं मिला।</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => `
+        <div class="customer-item">
+          <div class="customer-header">
+            <div>
+              <div class="customer-name">${c.name}</div>
+              <div class="customer-phone">+91 ${c.phone} • फ्री: ${c.freeRedeemed || 0}</div>
+            </div>
+            <div class="badge">${c.stamps}/5</div>
+          </div>
+
+          ${buildStampsHTML(c.stamps)}
+
+          ${c.stamps >= 5 ? '<div class="free-banner">अगली कटिंग FREE है!</div>' : ''}
+
+          <div class="action-row">
+            ${c.stamps < 5
+              ? `<button class="btn btn-gold" onclick="addStamp(${c.id})">+1 कटिंग</button>`
+              : `<button class="btn btn-green" onclick="resetFree(${c.id})">फ्री डन (Reset)</button>`
+            }
+            <button class="btn btn-dark" onclick="sendWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}', ${c.stamps})">WhatsApp</button>
+          </div>
+          <div style="text-align:right; margin-top:8px;">
+            <button style="background:none; border:none; color:#ff7373; font-size:12px; cursor:pointer;" onclick="deleteCustomer(${c.id})">हटाएं</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
