@@ -48,30 +48,6 @@
       font-size: 13px;
       margin-top: 4px;
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      background: #17171d;
-      padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      border: 1px solid #2a2a35;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 11px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: #b5b5c0;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #f5b400;
-      color: #0b0b0e;
-    }
     .card {
       background: #17171d;
       border: 1px solid #2a2a35;
@@ -228,6 +204,24 @@
       color: #f5b400;
       text-align: center;
     }
+    .admin-footer-link {
+      text-align: center;
+      margin-top: 24px;
+      padding-bottom: 16px;
+    }
+    .admin-footer-link button {
+      background: transparent;
+      border: none;
+      color: #6f6f7e;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .back-btn {
+      background: #2a2a35;
+      color: #fff;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -238,12 +232,7 @@
       <p>वी फोकस फैमिली सैलून • डिजिटल लॉयल्टी कार्ड</p>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabCustomer" onclick="switchTab('customer')">कस्टमर कार्ड</button>
-      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">एडमिन पैनल</button>
-    </div>
-
-    <!-- कस्टमर सेक्शन -->
+    <!-- कस्टमर सेक्शन (डिफ़ॉल्ट - जो भी QR स्कैन करेगा, सिर्फ़ यही दिखेगा) -->
     <div id="customerView">
       <div class="card">
         <h2>अपना लॉयल्टी कार्ड देखें</h2>
@@ -253,10 +242,29 @@
         <button class="btn btn-gold" onclick="checkCard()">मेरा कार्ड चेक करें</button>
         <div id="customerResult"></div>
       </div>
+
+      <div class="admin-footer-link">
+        <button onclick="openAdminLogin()">🔒 एडमिन लॉगिन (केवल सैलून मालिक के लिए)</button>
+      </div>
     </div>
 
-    <!-- एडमिन सेक्शन -->
+    <!-- एडमिन PIN लॉगिन -->
+    <div id="adminLoginView" class="hidden">
+      <div class="card">
+        <h2>🔒 एडमिन लॉगिन</h2>
+        <p class="subtitle">एडमिन पैनल खोलने के लिए अपना 4 अंकों का PIN डालें।</p>
+        <label for="adminPinInput">एडमिन PIN</label>
+        <input type="password" id="adminPinInput" maxlength="4" inputmode="numeric" placeholder="••••" />
+        <button class="btn btn-gold" onclick="verifyAdminPin()">लॉगिन करें</button>
+        <button class="btn back-btn" onclick="goCustomerView()">वापस कस्टमर कार्ड पर जाएं</button>
+        <div id="pinMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- एडमिन सेक्शन (PIN डालने के बाद ही खुलेगा) -->
     <div id="adminView" class="hidden">
+      <button class="btn back-btn" onclick="goCustomerView()">← बाहर निकलें (कस्टमर कार्ड देखें)</button>
+
       <div class="card">
         <h2>नया कस्टमर जोड़ें</h2>
         <label for="custName">कस्टमर का नाम</label>
@@ -277,6 +285,7 @@
 
   <script>
     const STORAGE_KEY = 'v_focus_saloon_customers_v1';
+    const ADMIN_PIN = '1234'; // यहाँ अपना मनपसंद 4-अंकों का PIN बदल सकते हैं
 
     function getCustomers() {
       try {
@@ -290,12 +299,30 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     }
 
-    function switchTab(tab) {
-      document.getElementById('tabCustomer').classList.toggle('active', tab === 'customer');
-      document.getElementById('tabAdmin').classList.toggle('active', tab === 'admin');
-      document.getElementById('customerView').classList.toggle('hidden', tab !== 'customer');
-      document.getElementById('adminView').classList.toggle('hidden', tab !== 'admin');
-      if (tab === 'admin') renderAdminList();
+    function openAdminLogin() {
+      document.getElementById('customerView').classList.add('hidden');
+      document.getElementById('adminLoginView').classList.remove('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('pinMsg').textContent = '';
+    }
+
+    function goCustomerView() {
+      document.getElementById('customerView').classList.remove('hidden');
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('adminPinInput').value.trim();
+      const msg = document.getElementById('pinMsg');
+      if (entered === ADMIN_PIN) {
+        document.getElementById('adminLoginView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        renderAdminList();
+      } else {
+        msg.textContent = 'गलत PIN! कृपया सही 4-अंकों का PIN डालें।';
+      }
     }
 
     function renderStampsHtml(cuts) {
